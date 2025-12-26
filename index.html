@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Legion Gear Helper V9.0 (Visual Layout)</title>
+    <style>
+        :root {
+            --bg-color: #202225;
+            --panel-color: #2f3136;
+            --input-bg: #40444b;
+            --text-color: #dcddde;
+            --accent-color: #faa61a; 
+            --slot-border: #7289da; /* Borda slot normal */
+            --min-border: #f04747;  /* Borda slot mínimos */
+            --success: #43b581;
+            --fail: #f04747;
+            --neutral: #72767d;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 10px;
+            font-size: 13px;
+        }
+
+        h2, h3, h4 { text-align: center; color: var(--accent-color); margin: 0 0 10px 0; }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-start;
+        }
+
+        /* --- Painel Esquerdo: Gerenciador --- */
+        .manager-panel {
+            flex: 3;
+            min-width: 600px;
+            background-color: var(--panel-color);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            min-height: 600px;
+        }
+
+        /* ABAS */
+        .tabs { display: flex; gap: 5px; margin-bottom: 15px; border-bottom: 2px solid #444; }
+        .tab-btn {
+            flex: 1; padding: 10px; background: #202225; border: none; color: #888; cursor: pointer; font-weight: bold; border-radius: 5px 5px 0 0; transition: 0.2s; font-size: 12px;
+        }
+        .tab-btn.active { background: var(--accent-color); color: #202225; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Controls */
+        .controls { display: flex; gap: 10px; margin-bottom: 15px; justify-content: center; background: #202225; padding: 10px; border-radius: 6px; }
+        .control-group label { display: block; font-size: 0.75em; margin-bottom: 3px; color: #aaa; }
+        select, input, button { padding: 5px 8px; border-radius: 4px; border: 1px solid #202225; background-color: var(--input-bg); color: white; font-size: 12px; outline: none; }
+        select:focus, input:focus { border-color: var(--accent-color); }
+        button { cursor: pointer; background-color: var(--accent-color); color: #202225; font-weight: bold; border: none; }
+        button:hover { filter: brightness(1.1); }
+
+        /* --- Layout do Boneco (Manager) --- */
+        .gear-layout {
+            display: grid;
+            grid-template-columns: 180px 1fr 180px;
+            gap: 15px;
+            margin-top: 15px;
+            background-color: #202225;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #444;
+        }
+        .gear-column { display: flex; flex-direction: column; gap: 8px; }
+        .gear-center { display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; padding: 10px 0; }
+        .char-info-display { font-size: 1.5em; font-weight: bold; color: #fff; margin-bottom: 10px; line-height: 1.2; }
+        .weapons-row { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+
+        /* Estilo Slot Normal */
+        .slot { display: flex; align-items: center; background-color: #292b2f; border: 1px solid #444; border-left: 3px solid var(--slot-border); border-radius: 4px; padding: 5px 8px; transition: 0.2s; height: 30px; }
+        .slot:hover { background-color: #32353b; }
+        /* Removemos o .slot-icon aqui conforme pedido */
+        .slot-info { flex-grow: 1; display: flex; justify-content: space-between; align-items: center; width: 100%; }
+        .slot-name { font-size: 12px; color: #ccc; font-weight: 600; }
+        .slot input { width: 60px; text-align: right; border: 1px solid #555; padding: 3px; background-color: #111; color: var(--accent-color); font-weight: bold; }
+        .total-score { background-color: #202225; padding: 10px; border-radius: 6px; margin-top: 15px; text-align: center; font-size: 1.2em; color: var(--accent-color); border: 1px solid var(--accent-color); }
+
+        /* --- LAYOUT DUPLO DE MÍNIMOS (Novo Visual) --- */
+        .min-header-actions {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #202225; padding: 10px; border-radius: 6px; margin-bottom: 15px;
+            border-left: 4px solid var(--fail);
+        }
+
+        .dual-min-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Bloco Individual (Adventure ou Dungeon) */
+        .min-block {
+            background-color: #202225;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #444;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .min-title { font-size: 1.1em; font-weight: bold; color: #fff; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* O Grid compactado (Esquerda + Direita sem espaço) */
+        .min-grid-compact {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Duas colunas coladas */
+            gap: 5px 10px; /* Gap vertical 5px, Gap horizontal 10px */
+        }
+
+        /* Linha de armas embaixo */
+        .min-weapons-compact {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            justify-content: center;
+            width: 100%;
+        }
+
+        /* Slot de Mínimo (Estilo Caixa) */
+        .min-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #292b2f;
+            border: 1px solid #555;
+            border-left: 3px solid var(--min-border); /* Vermelho */
+            border-radius: 4px;
+            padding: 4px 8px;
+            width: 140px; /* Largura fixa para ficar alinhado */
+            height: 28px;
+        }
+        
+        .min-box-name { font-size: 11px; color: #aaa; }
+        .min-box-val { font-size: 12px; color: var(--fail); font-weight: bold; }
+
+
+        /* --- Painel Direito: Ferramentas --- */
+        .sidebar-panel { flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 10px; }
+        .tool-box { background-color: var(--panel-color); padding: 15px; border-radius: 8px; border: 1px solid #444; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        
+        .class-selector-container { display: flex; flex-wrap: nowrap; gap: 4px; justify-content: space-between; }
+        .class-checkbox { display: none; }
+        .class-label { flex: 1; background-color: #40444b; color: #aaa; padding: 6px 2px; border-radius: 4px; cursor: pointer; text-align: center; font-size: 10px; border: 1px solid #555; transition: all 0.2s; user-select: none; white-space: nowrap; }
+        .class-checkbox:checked + .class-label { background-color: rgba(250, 166, 26, 0.2); color: var(--accent-color); border-color: var(--accent-color); font-weight: bold; }
+
+        .results-container { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; max-height: 300px; overflow-y: auto;}
+        .result-entry { padding: 8px; border-radius: 6px; text-align: center; font-weight: bold; background-color: #202225; border: 1px solid #555; font-size: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; line-height: 1.3; }
+        .res-up { background-color: rgba(67, 181, 129, 0.15); border-color: var(--success); color: var(--success); }
+        .res-down { background-color: rgba(240, 71, 71, 0.15); border-color: var(--fail); color: var(--fail); }
+        .res-equal { border-color: var(--neutral); color: var(--neutral); }
+        .class-badge { background: #333; color: white; padding: 2px 5px; border-radius: 3px; font-size: 10px; margin-bottom: 3px; text-transform: uppercase; }
+
+        .backup-buttons { display: flex; flex-direction: column; gap: 8px; margin-top: 5px; }
+        .btn-export { background-color: #5865f2; color: white; padding: 10px;}
+        .btn-import { background-color: #40444b; color: white; border: 1px dashed #777; padding: 10px;}
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="manager-panel">
+            
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('manager')">📝 Gerenciar Personagens</button>
+                <button class="tab-btn" onclick="switchTab('minima')">📉 Tabela de Mínimos (Visual)</button>
+            </div>
+
+            <div id="tab-manager" class="tab-content active">
+                <div class="controls">
+                    <div class="control-group" style="flex: 1;">
+                        <label>Classe</label>
+                        <select id="viewClassSelect" style="width: 100%;">
+                            <option value="Warrior">Warrior</option>
+                            <option value="Mage">Mage</option>
+                            <option value="Priest">Priest</option>
+                            <option value="Hunter">Hunter</option>
+                            <option value="Rogue">Rogue</option>
+                        </select>
+                    </div>
+                    <div class="control-group" style="flex: 1;">
+                        <label>Modo</label>
+                        <select id="viewSetSelect" style="width: 100%;">
+                            <option value="Adventure">Adventure</option>
+                            <option value="Dungeon">Dungeon</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="gear-layout" id="gearContainer"></div>
+                <div class="total-score" id="totalScoreDisplay">Total: 0</div>
+            </div>
+
+            <div id="tab-minima" class="tab-content">
+                <div class="min-header-actions">
+                    <span style="color: #aaa; font-size: 0.9em;">Valores mínimos encontrados na conta. Drops menores que isso são lixo.</span>
+                    <button onclick="renderMinTable()" style="font-size: 0.9em; padding: 4px 10px;">↻ Atualizar Dados</button>
+                </div>
+                
+                <div class="dual-min-container" id="minDualContainer">
+                    </div>
+            </div>
+
+        </div>
+
+        <div class="sidebar-panel">
+            <div class="tool-box">
+                <h3>🔥 Verificador de Drop</h3>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <div class="class-selector-container">
+                        <input type="checkbox" id="chk-war" class="class-checkbox" value="Warrior"><label for="chk-war" class="class-label">Warrior</label>
+                        <input type="checkbox" id="chk-mag" class="class-checkbox" value="Mage"><label for="chk-mag" class="class-label">Mage</label>
+                        <input type="checkbox" id="chk-pri" class="class-checkbox" value="Priest"><label for="chk-pri" class="class-label">Priest</label>
+                        <input type="checkbox" id="chk-hun" class="class-checkbox" value="Hunter"><label for="chk-hun" class="class-label">Hunter</label>
+                        <input type="checkbox" id="chk-rog" class="class-checkbox" value="Rogue"><label for="chk-rog" class="class-label">Rogue</label>
+                    </div>
+
+                    <div style="display: flex; gap: 5px;">
+                        <select id="dropSet" style="flex: 1;"><option value="Adventure">Adventure</option><option value="Dungeon">Dungeon</option></select>
+                        <input type="number" id="dropScore" placeholder="Pontuação" min="0" style="flex: 1; text-align: center;">
+                    </div>
+
+                    <select id="dropSlot">
+                        <option value="" disabled selected>-- Item --</option>
+                        <option value="Head">Head</option><option value="Neck">Neck</option><option value="Shoulder">Shoulder</option>
+                        <option value="Chest">Chest</option><option value="Back">Back</option><option value="Wrist">Wrist</option>
+                        <option value="Hands">Hands</option><option value="Waist">Waist</option><option value="Legs">Legs</option>
+                        <option value="Feet">Feet</option><option value="Ring">Ring (Qualquer)</option><option value="Trinket">Trinket (Qualquer)</option>
+                        <option value="Main Hand">Main Hand</option><option value="Off Hand">Off Hand</option>
+                    </select>
+
+                    <button onclick="checkDropMulti()" style="padding: 10px;">VERIFICAR</button>
+                </div>
+
+                <div id="resultsContainer" class="results-container">
+                    <div class="result-entry res-equal" style="opacity: 0.5;">Aguardando drop...</div>
+                </div>
+            </div>
+
+            <div class="tool-box" style="margin-top: 0;">
+                <h3>💾 Backup</h3>
+                <div class="backup-buttons">
+                    <button onclick="exportToFile()" class="btn-export">⬇️ Salvar Backup</button>
+                    <input type="file" id="importFileInput" style="display: none;" accept=".txt,.json" onchange="importFromFile(this)">
+                    <button onclick="document.getElementById('importFileInput').click()" class="btn-import">⬆️ Carregar Backup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // --- Configuração dos Slots ---
+    const slotConfigs = {
+        left: [
+            { key: 'Head', label: 'Head' }, { key: 'Neck', label: 'Neck' }, { key: 'Shoulder', label: 'Shoulder' },
+            { key: 'Chest', label: 'Chest' }, { key: 'Back', label: 'Back' }, { key: 'Wrist', label: 'Wrist' }, { key: 'Hands', label: 'Hands' }
+        ],
+        right: [
+            { key: 'Waist', label: 'Waist' }, { key: 'Legs', label: 'Legs' }, { key: 'Feet', label: 'Feet' },
+            { key: 'Ring1', label: 'Ring 1' }, { key: 'Ring2', label: 'Ring 2' },
+            { key: 'Trinket1', label: 'Trinket 1' }, { key: 'Trinket2', label: 'Trinket 2' }
+        ],
+        bottom: [ { key: 'Main Hand', label: 'Main Hand' }, { key: 'Off Hand', label: 'Off Hand' } ]
+    };
+
+    let gameData = {
+        "Warrior": { "Adventure": {}, "Dungeon": {} }, "Mage": { "Adventure": {}, "Dungeon": {} },
+        "Priest":  { "Adventure": {}, "Dungeon": {} }, "Hunter": { "Adventure": {}, "Dungeon": {} },
+        "Rogue":   { "Adventure": {}, "Dungeon": {} }
+    };
+
+    function initData() {
+        const allKeys = [...slotConfigs.left.map(s=>s.key), ...slotConfigs.right.map(s=>s.key), ...slotConfigs.bottom.map(s=>s.key)];
+        for (const c in gameData) { for (const s in gameData[c]) { allKeys.forEach(k => { gameData[c][s][k] = 0; }); }}
+        
+        const savedData = localStorage.getItem('miniLegionDataV4');
+        const oldData = localStorage.getItem('miniLegionDataV2'); 
+
+        if (savedData) { try { gameData = { ...gameData, ...JSON.parse(savedData) }; } catch (e) {} } 
+        else if (oldData) { try { let old = JSON.parse(oldData); for(let c in old) { for(let s in old[c]) { if(old[c][s]['Main Weapon']) { old[c][s]['Main Hand'] = old[c][s]['Main Weapon']; delete old[c][s]['Main Weapon']; } if(old[c][s]['Off Weapon']) { old[c][s]['Off Hand'] = old[c][s]['Off Weapon']; delete old[c][s]['Off Weapon']; }}} gameData = { ...gameData, ...old }; } catch (e) {}}
+        
+        renderGearView();
+        renderMinTable();
+    }
+
+    // --- TABS ---
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(`tab-${tabName}`).classList.add('active');
+        const btns = document.querySelectorAll('.tab-btn');
+        if (tabName === 'manager') btns[0].classList.add('active');
+        if (tabName === 'minima') { btns[1].classList.add('active'); renderMinTable(); }
+    }
+
+    // --- RENDER MANAGER (Sem ícones feios) ---
+    function createSlotHTML(slotKey, slotLabel, currentScore) {
+        return `
+            <div class="slot">
+                <div class="slot-info">
+                    <span class="slot-name">${slotLabel}</span>
+                    <input type="number" value="${currentScore === 0 ? '' : currentScore}" placeholder="0" min="0" onclick="this.select()" oninput="updateScore(this.value, '${slotKey}')">
+                </div>
+            </div>`;
+    }
+
+    function renderGearView() {
+        const selectedClass = document.getElementById('viewClassSelect').value;
+        const selectedSet = document.getElementById('viewSetSelect').value;
+        const scores = gameData[selectedClass][selectedSet];
+        const container = document.getElementById('gearContainer');
+        
+        let html = '<div class="gear-column">';
+        slotConfigs.left.forEach(s => html += createSlotHTML(s.key, s.label, scores[s.key]));
+        html += '</div>';
+        html += `<div class="gear-center"><div class="char-info-display">${selectedClass.toUpperCase()}<br><span style="font-size:0.7em; color:#aaa; font-weight:normal;">${selectedSet}</span></div><div style="opacity: 0.1; font-size: 40px;">⚔️</div><div class="weapons-row">`;
+        slotConfigs.bottom.forEach(s => html += createSlotHTML(s.key, s.label, scores[s.key]));
+        html += `</div></div>`;
+        html += '<div class="gear-column">';
+        slotConfigs.right.forEach(s => html += createSlotHTML(s.key, s.label, scores[s.key]));
+        html += '</div>';
+        container.innerHTML = html;
+        calculateTotal();
+    }
+
+    function updateScore(newValue, slotKey) {
+        const selectedClass = document.getElementById('viewClassSelect').value;
+        const selectedSet = document.getElementById('viewSetSelect').value;
+        const val = newValue === '' ? 0 : parseInt(newValue);
+        if (!isNaN(val)) { gameData[selectedClass][selectedSet][slotKey] = val; saveToLocalStorage(); calculateTotal(); }
+    }
+
+    function calculateTotal() {
+         const selectedClass = document.getElementById('viewClassSelect').value;
+         const selectedSet = document.getElementById('viewSetSelect').value;
+         const scores = gameData[selectedClass][selectedSet];
+         let total = Object.values(scores).reduce((a, b) => a + b, 0);
+         document.getElementById('totalScoreDisplay').innerText = "Pontuação Total: " + total;
+    }
+
+    function saveToLocalStorage() { localStorage.setItem('miniLegionDataV4', JSON.stringify(gameData)); }
+
+
+    // --- NOVA LÓGICA DE MÍNIMOS (VISUAL) ---
+    function renderMinTable() {
+        const container = document.getElementById('minDualContainer');
+        container.innerHTML = ''; // Limpa
+
+        const modes = ['Adventure', 'Dungeon'];
+
+        modes.forEach(mode => {
+            // Cria o Bloco Principal
+            const block = document.createElement('div');
+            block.className = 'min-block';
+
+            // Título do Bloco
+            block.innerHTML = `<div class="min-title">${mode}</div>`;
+
+            // Grid (Colunas esquerda e direita espremidas)
+            const grid = document.createElement('div');
+            grid.className = 'min-grid-compact';
+
+            // Loop para preencher os slots em pares (Esquerda 1, Direita 1, Esquerda 2, Direita 2...)
+            // São 7 linhas de slots laterais
+            for (let i = 0; i < 7; i++) {
+                const leftItem = slotConfigs.left[i];
+                const rightItem = slotConfigs.right[i];
+
+                // Adiciona slot esquerdo
+                grid.innerHTML += createMinBoxHTML(leftItem.key, leftItem.label, mode);
+                // Adiciona slot direito
+                grid.innerHTML += createMinBoxHTML(rightItem.key, rightItem.label, mode);
+            }
+            
+            block.appendChild(grid);
+
+            // Armas embaixo
+            const weaponRow = document.createElement('div');
+            weaponRow.className = 'min-weapons-compact';
+            weaponRow.innerHTML += createMinBoxHTML('Main Hand', 'Main Hand', mode);
+            weaponRow.innerHTML += createMinBoxHTML('Off Hand', 'Off Hand', mode);
+
+            block.appendChild(weaponRow);
+            container.appendChild(block);
+        });
+    }
+
+    function createMinBoxHTML(slotKey, slotLabel, setType) {
+        // Calcula o mínimo global para este slot
+        // Se for Ring 1 ou Ring 2, busca o "Global Ring"
+        let val = 0;
+        if (slotKey.includes('Ring')) val = getGlobalMin('Ring', setType);
+        else if (slotKey.includes('Trinket')) val = getGlobalMin('Trinket', setType);
+        else val = getGlobalMin(slotKey, setType);
+
+        return `
+            <div class="min-box">
+                <span class="min-box-name">${slotLabel}</span>
+                <span class="min-box-val">${val}</span>
+            </div>
+        `;
+    }
+
+    function getGlobalMin(slotType, setType) {
+        let allValues = [];
+        for (const className in gameData) {
+            const gear = gameData[className][setType];
+            if (slotType === 'Ring') { allValues.push(gear['Ring1']); allValues.push(gear['Ring2']); }
+            else if (slotType === 'Trinket') { allValues.push(gear['Trinket1']); allValues.push(gear['Trinket2']); }
+            else { if (gear[slotType] !== undefined) allValues.push(gear[slotType]); }
+        }
+        if (allValues.length === 0 || allValues.every(v => v === 0)) return 0;
+        const nonZero = allValues.filter(v => v > 0);
+        return nonZero.length > 0 ? Math.min(...nonZero) : 0;
+    }
+
+    // --- DROP CHECKER ---
+    function checkDropMulti() {
+        const set = document.getElementById('dropSet').value;
+        const slot = document.getElementById('dropSlot').value;
+        const newScore = parseInt(document.getElementById('dropScore').value);
+        const container = document.getElementById('resultsContainer');
+        const checkedBoxes = document.querySelectorAll('.class-checkbox:checked');
+        const classesToCheck = Array.from(checkedBoxes).map(cb => cb.value);
+
+        if (classesToCheck.length === 0) { container.innerHTML = `<div class="result-entry res-equal">Selecione uma classe.</div>`; return; }
+        if (!slot || isNaN(newScore)) { container.innerHTML = `<div class="result-entry res-equal">Digite a pontuação.</div>`; return; }
+
+        container.innerHTML = ""; 
+        classesToCheck.forEach(cls => {
+            const result = calculateComparison(cls, set, slot, newScore);
+            let htmlClass = "res-equal"; let icon = "🤷‍♂️"; let text = `Igual (${result.current})`;
+            if (result.diff > 0) { htmlClass = "res-up"; icon = "✅"; text = `MELHOR (+${result.diff}) vs ${result.slotName} (${result.current})`; } 
+            else if (result.diff < 0) { htmlClass = "res-down"; icon = "❌"; text = `Pior (${result.diff})`; }
+            const entry = document.createElement('div'); entry.className = `result-entry ${htmlClass}`;
+            entry.innerHTML = `<span class="class-badge">${cls.substring(0,3)}</span><span>${icon} ${text}</span>`;
+            container.appendChild(entry);
+        });
+    }
+
+    function calculateComparison(className, setType, dropSlot, newScore) {
+        const currentScores = gameData[className][setType];
+        let scoreToCompare = 0; let slotNameCompared = dropSlot;
+        
+        if (className === 'Rogue' && (dropSlot === 'Main Hand' || dropSlot === 'Off Hand')) {
+            const mh = currentScores['Main Hand']; const oh = currentScores['Off Hand'];
+            if (mh <= oh) { scoreToCompare = mh; slotNameCompared = "Main Hand"; } else { scoreToCompare = oh; slotNameCompared = "Off Hand"; }
+        }
+        else if (dropSlot === 'Ring') {
+            const r1 = currentScores['Ring1']; const r2 = currentScores['Ring2'];
+            if (r1 <= r2) { scoreToCompare = r1; slotNameCompared = "Ring 1"; } else { scoreToCompare = r2; slotNameCompared = "Ring 2"; }
+        } 
+        else if (dropSlot === 'Trinket') {
+            const t1 = currentScores['Trinket1']; const t2 = currentScores['Trinket2'];
+            if (t1 <= t2) { scoreToCompare = t1; slotNameCompared = "Trinket 1"; } else { scoreToCompare = t2; slotNameCompared = "Trinket 2"; }
+        } 
+        else { scoreToCompare = currentScores[dropSlot] || 0; }
+
+        return { diff: newScore - scoreToCompare, current: scoreToCompare, slotName: slotNameCompared };
+    }
+
+    // --- FILES ---
+    function exportToFile() {
+        const dataStr = JSON.stringify(gameData, null, 2); const blob = new Blob([dataStr], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "mini_legion_backup.txt";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+
+    function importFromFile(inputElement) {
+        const file = inputElement.files[0]; if (!file) return; const reader = new FileReader();
+        reader.onload = function(e) { try { gameData = JSON.parse(e.target.result); saveToLocalStorage(); renderGearView(); renderMinTable(); alert("✅ Carregado!"); } catch (err) { alert("❌ Erro."); } inputElement.value = ''; };
+        reader.readAsText(file);
+    }
+
+    document.getElementById('viewClassSelect').addEventListener('change', renderGearView);
+    document.getElementById('viewSetSelect').addEventListener('change', renderGearView);
+    initData();
+</script>
+</body>
+</html>
